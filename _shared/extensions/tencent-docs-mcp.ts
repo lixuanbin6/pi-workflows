@@ -1,0 +1,184 @@
+import { Type } from "typebox";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+const MCP_URL = "https://docs.qq.com/openapi/mcp";
+const MAX_RESULT_CHARS = 120_000;
+const READ_WORDS = /(^|[-_.])(get|read|search|list|find|export|content|document)([-_.]|$)/i;
+const WRITE_WORDS = /(^|[-_.])(create|add|update|edit|delete|remove|move|copy|rename|permission|share|grant|revoke)([-_.]|$)/i;
+const URL_KEYS = /(^|_)(url|uri|link|document|doc)(_|$)/i;
+
+type JsonObject = Record<string, unknown>;
+type McpResponse = {
+	result?: JsonObject;
+	error?: { code?: number; message?: string };
+};
+type McpTool = {
+	name: string;
+	description?: string;
+	inputSchema?: { properties?: Record<string, { type?: string }>; required?: string[] };
+};
+
+type McpClient = {
+	call(method: string, params?: JsonObject): Promise<McpResponse>;
+};
+
+function getToken(): string | undefined {
+	const token = process.env.TENCENT_DOCS_TOKEN?.trim();
+	if (!token) return undefined;
+	return /^Bearer\s+/i.test(token) ? token : `Bearer ${token}`;
+}
+
+function assertTencentDocsUrl(url: string): void {
+	const parsed = new URL(url);
+	if (parsed.protocol !== "https:" || parsed.hostname !== "docs.qq.com") {
+		throw new Error("Only https://docs.qq.com document URLs are allowed");
+	}
+}
+
+function parseSse(text: string): McpResponse | undefined {
+	const data = text
+		.split(/\r?\n/)
+		.filter((line) => line.startsWith("data:"))
+		.map((line) => line.slice(5).trim())
+		.filter(Boolean)
+		.at(-1);
+	if (!data) return undefined;
+	try {
+		return JSON.parse(data) as McpResponse;
+	} catch {
+		return undefined;
+	}
+}
+
+async function createClient(): Promise<McpClient> {
+	const token = getToken();
+	if (!token) throw new Error("TENCENT_DOCS_TOKEN is not configured");
+
+	let sessionId: string | undefined;
+	let nextId = 1;
+
+	async function request(body: JsonObject): Promise<McpResponse> {
+		const response = await fetch(MCP_URL, {
+			method: "POST",
+			headers: {
+				Accept: "application/json, text/event-stream",
+				Authorization: token,
+				"Content-Type": "application/json",
+				...(sessionId ? { "Mcp-Session-Id": sessionId } : {}),
+			},
+			body: JSON.stringify(body),
+		});
+		if (!response.ok) {
+			if (response.status === 401) throw new Error("Tencent Docs MCP authentication failed");
+			throw new Error(`Tencent Docs MCP HTTP ${response.status}`);
+		}
+		const responseSessionId = response.headers.get("mcp-session-id");
+		if (responseSessionId) sessionId = responseSessionId;
+		const text = await response.text();
+		if (!text.trim()) return {};
+		const parsed = response.headers.get("content-type")?.includes("text/event-stream")
+			? parseSse(text)
+			: (JSON.parse(text) as McpResponse);
+		if (!parsed) throw new Error("Tencent Docs MCP returned no JSON-RPC response");
+		return parsed;
+	}
+
+	const initialized = await request({
+		jsonrpc: "2.0",
+		id: nextId++,
+		method: "initialize",
+		params: {
+			protocolVersion: "2025-03-26",
+			capabilities: {},
+			clientInfo: { name: "pi-workflows", version: "0.1.0" },
+		},
+	});
+	if (initialized.error) throw new Error(initialized.error.message ?? "Tencent Docs MCP initialize failed");
+	await request({ jsonrpc: "2.0", method: "notifications/initialized" });
+
+	return {
+		call: (method, params) => request({ jsonrpc: "2.0", id: nextId++, method, params }),
+	};
+}
+
+function readOnlyTools(value: unknown): McpTool[] {
+	if (!value || typeof value !== "object") return [];
+	const tools = (value as JsonObject).tools;
+	if (!Array.isArray(tools)) return [];
+	return tools.filter((tool): tool is McpTool => {
+		if (!tool || typeof tool !== "object") return false;
+		const candidate = tool as JsonObject;
+		return typeof candidate.name === "string" && !WRITE_WORDS.test(candidate.name);
+	});
+}
+
+function chooseTool(tools: McpTool[], url: string): McpTool | undefined {
+	if (extractFileId(url)) {
+		return tools.find((tool) => tool.name === "get_content")
+			?? tools.find((tool) => READ_WORDS.test(tool.name) || READ_WORDS.test(tool.description ?? ""));
+	}
+	return tools.find((tool) => tool.name === "doc.resolve_document_structure")
+		?? tools.find((tool) => tool.name === "doc.get_outline")
+		?? tools.find((tool) => READ_WORDS.test(tool.name) || READ_WORDS.test(tool.description ?? ""));
+}
+
+function buildArguments(tool: McpTool, url: string): JsonObject {
+	const properties = tool.inputSchema?.properties ?? {};
+	const argument: JsonObject = {};
+	const fileId = extractFileId(url);
+	const urlProperty = Object.keys(properties).find((key) => URL_KEYS.test(key));
+	if (fileId && properties.file_id) {
+		argument.file_id = fileId;
+	} else if (urlProperty) {
+		argument[urlProperty] = url;
+	}
+	for (const required of tool.inputSchema?.required ?? []) {
+		if (!(required in argument)) throw new Error(`Read tool ${tool.name} requires unsupported argument: ${required}`);
+	}
+	return argument;
+}
+
+function extractFileId(url: string): string | undefined {
+	const path = new URL(url).pathname;
+	const match = path.match(/\/(?:aio\/p|aio|doc|sheet|slide|form|mind|flowchart|smartcanvas|smartsheet)\/([^/?#]+)/i);
+	return match?.[1];
+}
+
+function stringifyResult(result: unknown): string {
+	const text = typeof result === "string" ? result : JSON.stringify(result, null, 2);
+	return text.length <= MAX_RESULT_CHARS ? text : `${text.slice(0, MAX_RESULT_CHARS)}\n[TRUNCATED]`;
+}
+
+export default function (pi: ExtensionAPI) {
+	pi.registerTool({
+		name: "tencent_docs_read",
+		label: "Tencent Docs (read-only)",
+		description: "Read a Tencent Docs PDR through MCP. Only read-only tools are permitted; document mutation is blocked.",
+		parameters: Type.Object({
+			url: Type.String({ description: "A https://docs.qq.com document URL" }),
+		}),
+		async execute(_toolCallId, params) {
+			try {
+				assertTencentDocsUrl(params.url);
+				const client = await createClient();
+				const listed = await client.call("tools/list");
+				if (listed.error) throw new Error(listed.error.message ?? "Tencent Docs MCP tools/list failed");
+				const tools = readOnlyTools(listed.result);
+				const tool = chooseTool(tools, params.url);
+				if (!tool) {
+					const names = tools.map((candidate) => candidate.name).join(", ") || "none";
+					throw new Error(`No read-only Tencent Docs tool found. Available safe candidates: ${names}`);
+				}
+				const called = await client.call("tools/call", { name: tool.name, arguments: buildArguments(tool, params.url) });
+				if (called.error) throw new Error(called.error.message ?? `Tencent Docs tool ${tool.name} failed`);
+				return { content: [{ type: "text", text: stringifyResult(called.result) }], details: { tool: tool.name } };
+			} catch (error) {
+				return {
+					content: [{ type: "text", text: `PDR_UNAVAILABLE: ${error instanceof Error ? error.message : String(error)}` }],
+					details: { readOnly: true },
+					isError: true,
+				};
+			}
+		},
+	});
+}

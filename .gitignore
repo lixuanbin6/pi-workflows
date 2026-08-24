@@ -1,0 +1,5 @@
+.env
+repo/
+state.json
+*/repo/
+*.log

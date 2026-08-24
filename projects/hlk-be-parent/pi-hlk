@@ -1,0 +1,53 @@
+#!/bin/zsh
+# pi-hlk — HLK project launcher (thin shell over _shared)
+set -e
+
+readonly WF_ROOT="${PI_WORKFLOWS_ROOT:-$HOME/.pi/workspaces/pi-workflows}"
+readonly SHARED="$WF_ROOT/_shared"
+readonly WS="$WF_ROOT/projects/hlk-be-parent"
+readonly PI_BIN="${PI_BIN:-$HOME/.local/bin/pi-bin}"
+readonly REPO_DIR="${HLK_REPO:-$WS/repo}"
+
+# 项目实例配置（供 prompts/scripts 引用）
+export PI_PROJECT_NAME="hlk-be-parent"
+export PI_WORKSPACE="$WS"
+export PI_YUNXIAO_ORG="68b533edefefeec54ed622b6"
+export PI_YUNXIAO_SPACE="f9464a01e909d4da2a63b54e5d"
+export PI_YUNXIAO_SPACE_AFTERSALES="69d3578651e7312f324ca2db3d"
+export PI_YUNXIAO_TASK_TYPE="ba102e46bc6a8483d9b7f25c"
+export PI_MAIN_BRANCH="main"
+export PI_DEVELOP_BRANCH="develop"
+
+# .env（个人凭据）
+for envfile in "$WS/.env" "$WF_ROOT/.env"; do
+  [[ -f "$envfile" ]] && while IFS='=' read -r key val; do
+    [[ -z "$key" || "$key" == \#* ]] && continue
+    export "$key=$val"
+  done < "$envfile"
+done
+
+# Clone repo if missing
+if [[ ! -d "$REPO_DIR/.git" ]]; then
+  REMOTE="https://git.meiguanjia.net/gitlab/hlk/hlk-be-parent.git"
+  if [[ -n "${GITLAB_TOKEN:-}" ]]; then
+    REMOTE="${REMOTE/https:\/\//https://${GITLAB_USER:-gitlab}:${GITLAB_TOKEN}@}"
+  fi
+  echo "Cloning into $REPO_DIR ..."
+  git clone "$REMOTE" "$REPO_DIR"
+else
+  (cd "$REPO_DIR" && git fetch origin 2>/dev/null || true)
+fi
+
+cd "${HLK_WORKDIR:-$REPO_DIR}"
+
+case "${1:-}" in
+  auth|config|install|remove|uninstall|update|list) exec "$PI_BIN" "$@" ;;
+esac
+
+exec "$PI_BIN" \
+  --no-extensions --no-skills --no-prompt-templates \
+  --append-system-prompt "$WS/APPEND_SYSTEM.md" \
+  --skill "$SHARED/skills" \
+  --prompt-template "$SHARED/prompts" \
+  --extension "$SHARED/extensions/tencent-docs-mcp.ts" \
+  "$@"

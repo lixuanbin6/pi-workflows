@@ -1,0 +1,17 @@
+{
+  "name": "hlk-be-parent",
+  "repo": {
+    "remote": "https://git.meiguanjia.net/gitlab/hlk/hlk-be-parent.git",
+    "mainBranch": "main",
+    "developBranch": "develop"
+  },
+  "worktreeBaseBranch": "main",
+  "integrationTargetBranch": "develop",
+  "remoteDelivery": "human-only",
+  "yunxiao": {
+    "orgId": "68b533edefefeec54ed622b6",
+    "spaceId": "f9464a01e909d4da2a63b54e5d",
+    "spaceIdAftersales": "69d3578651e7312f324ca2db3d",
+    "taskTypeId": "ba102e46bc6a8483d9b7f25c"
+  }
+}
