@@ -1,0 +1,18 @@
+#!/bin/zsh
+set -e
+readonly WF_ROOT="${PI_WORKFLOWS_ROOT:-$HOME/.pi/workspaces/pi-workflows}"
+readonly WS="$WF_ROOT/agents/ops-agent"
+readonly PI_BIN="${PI_BIN:-$HOME/.local/bin/pi-bin}"
+export PI_PROJECT_NAME="ops"
+export PI_OPS_WS="$WS"
+export HLK_REPO="$WF_ROOT/projects/hlk-be-parent/repo"   # 只读定位代码用
+source "$WF_ROOT/.env" 2>/dev/null || true
+cd "$WS"
+case "${1:-}" in auth|config|install|remove|uninstall|update|list) exec "$PI_BIN" "$@" ;; esac
+exec "$PI_BIN" \
+  --no-extensions --no-skills --no-prompt-templates \
+  --skill "$WS/skills" \
+  --prompt-template "$WS/prompts" \
+  --skill "$WF_ROOT/_shared/skills" \
+  --prompt-template "$WF_ROOT/_shared/prompts" \
+  "$@"
