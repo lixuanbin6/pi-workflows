@@ -4,7 +4,7 @@ set -e
 WF="$HOME/.pi/workspaces/pi-workflows"
 WS="$WF/agents/ops-agent"
 STATE="$WS/state.json"
-source "$WF/.env" 2>/dev/null || true
+set -a; source "$WF/.env" 2>/dev/null || true; set +a
 export PI_YUNXIAO_ORG PI_YUNXIAO_SPACE YUNXIAO_TOKEN
 
 # 1. 搜 open 缺陷（标题含关键词时自行加 --details）
