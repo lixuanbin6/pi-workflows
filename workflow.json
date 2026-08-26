@@ -1,0 +1,8 @@
+{
+  "picked":     { "role": "analyst",   "auto": true },
+  "confirmed":  { "gate": "human" },
+  "developing": { "role": "developer", "auto": false },
+  "done":       { "role": "reviewer",  "auto": true, "gate": "review-pass" },
+  "cased":      { "role": "analyst",   "auto": true },
+  "deployed":   { "gate": "human" }
+}
