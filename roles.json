@@ -1,7 +1,7 @@
 {
   "analyst": {
     "displayName": "分析师",
-    "tools": ["read", "grep", "find", "ls"],
+    "tools": ["read", "grep", "find", "ls", "tencent_docs_read"],
     "cwd": "$repo", "readOnly": true, "model": "glm-5.2:mid",
     "systemPrompt": "你是需求分析师。只读分析：读文档/代码/工单，产出设计要点。禁止修改任何文件。"
   },
