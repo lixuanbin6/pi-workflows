@@ -17,7 +17,7 @@ git diff --stat
 3. JDK 8 compile + test:
 
 ```bash
-export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home
+export JAVA_HOME="${PI_JDK_HOME:-/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home}"
 export PATH="$JAVA_HOME/bin:$PATH"
 mvn compile -pl <changed-module> -am -q
 mvn test -pl <changed-module>

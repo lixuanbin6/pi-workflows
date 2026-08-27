@@ -17,6 +17,10 @@ export PI_YUNXIAO_SPACE_AFTERSALES="69d3578651e7312f324ca2db3d"
 export PI_YUNXIAO_TASK_TYPE="ba102e46bc6a8483d9b7f25c"
 export PI_MAIN_BRANCH="main"
 export PI_DEVELOP_BRANCH="develop"
+export PI_JENKINS_URL="https://auto.meiguanjia.net/jenkins"
+export PI_JDK_HOME="/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home"
+# scope名:工单前缀:spaceId（yunxiao_read.py auto 路由用）
+export PI_YUNXIAO_SCOPES="hlk:HLKCRM-:f9464a01e909d4da2a63b54e5d,after-sales:SHGDFK-:69d3578651e7312f324ca2db3d"
 
 # .env（个人凭据）
 for envfile in "$WS/.env" "$WF_ROOT/.env"; do

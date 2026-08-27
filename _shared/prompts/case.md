@@ -7,7 +7,7 @@ Generate a delivery-case draft from the current feature branch. Do not push, cre
 ```bash
 git status --short --branch
 git log main..HEAD --oneline
-git diff main...HEAD --stat
+git diff "${PI_MAIN_BRANCH:-main}"...HEAD --stat
 git diff --check
 ```
 

@@ -3,7 +3,7 @@ name: java-sdd-review
 description: Use for ${PI_PROJECT_NAME} Java feature or bug work before coding and before handoff. Apply the project SDD review gates and report P0/P1/P2 findings.
 ---
 
-# HLK Java SDD Review
+# Java SDD Review
 
 ## Purpose
 

@@ -3,7 +3,7 @@ name: git-worktree-flow
 description: Use when creating or selecting an ${PI_PROJECT_NAME} feature worktree or repairing a bug in an existing feature branch.
 ---
 
-# HLK Worktree Rules
+# Worktree Rules
 
 ## Feature creation
 

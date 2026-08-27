@@ -13,10 +13,21 @@ from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 ORG_ID = os.environ.get("PI_YUNXIAO_ORG", "")
-SPACES = {
-    "hlk": os.environ.get("PI_YUNXIAO_SPACE", ""),
-    "after-sales": "69d3578651e7312f324ca2db3d",
-}
+# scopes 完全由 launcher 注入: PI_YUNXIAO_SCOPES="scope名:前缀:spaceId,..."
+# e.g. "hlk:HLKCRM-:<id>,after-sales:SHGDFK-:<id>"
+def _load_scopes():
+    out = {}
+    for part in os.environ.get("PI_YUNXIAO_SCOPES", "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        seg = part.split(":")
+        if len(seg) == 3:
+            name, prefix, sid = seg
+            out[name] = {"prefix": prefix, "spaceId": sid}
+    return out
+
+SCOPES = _load_scopes()
 BASE_URL = os.environ.get("YUNXIAO_ENDPOINT", "https://openapi-rdc.aliyuncs.com/oapi/v1").rstrip("/")
 TOKEN = os.environ.get("YUNXIAO_TOKEN", "").strip()
 PHONE_RE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
@@ -74,11 +85,8 @@ def space_names(scope: str, query: str) -> list[str]:
     if scope != "auto":
         return [scope]
     upper = query.upper()
-    if upper.startswith("SHGDFK-"):
-        return ["after-sales"]
-    if upper.startswith("HLKCRM-"):
-        return ["hlk"]
-    return ["hlk", "after-sales"]
+    hit = [n for n, c in SCOPES.items() if c["prefix"] and upper.startswith(c["prefix"].upper())]
+    return hit or list(SCOPES.keys())
 
 
 def condition(query: str) -> str:

@@ -22,7 +22,7 @@ Stop if the current repository has unrelated uncommitted changes that would make
 - Use the project read-only adapter, which inherits Hermes credentials through the user-level Pi launcher:
 
 ```bash
-python3 "$HLK_PI_WORKSPACE/scripts/yunxiao_read.py" search "$1" --scope auto --category Req --details
+python3 "$PI_WORKSPACE/scripts/yunxiao_read.py" search "$1" --scope auto --category Req --details
 ```
 
 - Never print the token and never guess an endpoint or response field. Do not replace this read adapter with an MCP write tool.

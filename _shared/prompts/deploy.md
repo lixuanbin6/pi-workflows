@@ -7,7 +7,7 @@ Output a Jenkins deployment checklist for the current feature branch. Do not tri
 1. Identify the changed modules:
 
 ```bash
-git diff main...HEAD --name-only | grep -oP '^service-[^/]+' | sort -u
+git diff "${PI_MAIN_BRANCH:-main}"...HEAD --name-only | awk -F/ '{print $1}' | sort -u
 ```
 
 2. Output deployment checklist:
@@ -20,15 +20,15 @@ git diff main...HEAD --name-only | grep -oP '^service-[^/]+' | sort -u
 - <module2>
 
 ### Pre-deploy verification
-- [ ] `mvn compile -pl <module> -am -q` passes on JDK 8
+- [ ] `mvn compile -pl <module> -am -q` passes on the project JDK
 - [ ] No `main` or `develop` branch contamination in the diff
 - [ ] Database migration scripts identified and reviewed
 
 ### Deploy steps (Jenkins UI)
-1. Open Jenkins: https://auto.meiguanjia.net/jenkins
+1. Open Jenkins: ${PI_JENKINS_URL:-<not-configured>}
 2. Select the job for each changed module
 3. Deploy the feature branch to dev environment
-4. Verify health check after deploy
+4. Verify all replicas run the new build (no mixed versions)
 
 ### Post-deploy verification
 - [ ] API responds on dev environment
@@ -36,7 +36,7 @@ git diff main...HEAD --name-only | grep -oP '^service-[^/]+' | sort -u
 - [ ] Core smoke test passes
 
 ### Rollback
-- Re-deploy previous `develop` build via Jenkins
+- Re-deploy previous `${PI_DEVELOP_BRANCH:-develop}` build via Jenkins
 ```
 
 If Jenkins API access is configured, report the job names but do not trigger builds without explicit user instruction.

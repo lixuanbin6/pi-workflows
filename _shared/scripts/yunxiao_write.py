@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create an HLK Yunxiao task tree only when --apply is explicit."""
+"""Create a Yunxiao task tree only when --apply is explicit."""
 from __future__ import annotations
 
 import argparse

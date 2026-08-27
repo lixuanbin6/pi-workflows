@@ -37,14 +37,14 @@ Use bash to call the sub-agent script. Each sub-agent is a separate Pi process w
 
 ### Sequential task
 ```bash
-bash "$HLK_PI_WORKSPACE/scripts/spawn-pi-subagent.sh" "<self-contained prompt>" "read,write,edit,bash,grep,find,ls" 10 "$(pwd)"
+bash "$PI_WORKSPACE/scripts/spawn-pi-subagent.sh" "<self-contained prompt>" "read,write,edit,bash,grep,find,ls" 10 "$(pwd)"
 ```
 
 ### Parallel tasks (independent files only)
 ```bash
-bash "$HLK_PI_WORKSPACE/scripts/spawn-pi-subagent.sh" "<task1 prompt>" "read,write,edit,bash,grep,find,ls" 10 "$(pwd)" > /tmp/sub-task1.log 2>&1 &
+bash "$PI_WORKSPACE/scripts/spawn-pi-subagent.sh" "<task1 prompt>" "read,write,edit,bash,grep,find,ls" 10 "$(pwd)" > /tmp/sub-task1.log 2>&1 &
 PID1=$!
-bash "$HLK_PI_WORKSPACE/scripts/spawn-pi-subagent.sh" "<task2 prompt>" "read,write,edit,bash,grep,find,ls" 10 "$(pwd)" > /tmp/sub-task2.log 2>&1 &
+bash "$PI_WORKSPACE/scripts/spawn-pi-subagent.sh" "<task2 prompt>" "read,write,edit,bash,grep,find,ls" 10 "$(pwd)" > /tmp/sub-task2.log 2>&1 &
 PID2=$!
 wait $PID1 $PID2
 echo "=== Task 1 ===" && cat /tmp/sub-task1.log | tail -20

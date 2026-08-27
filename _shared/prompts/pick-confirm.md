@@ -1,5 +1,5 @@
 ---
-description: Confirm a reviewed HLK requirement plan, create missing Yunxiao Task tree, and create a main-based feature worktree
+description: Confirm a reviewed requirement plan, create missing Yunxiao Task tree, and create a main-based feature worktree
 argument-hint: "<requirement-id> <version> <feature> <author>"
 ---
 
