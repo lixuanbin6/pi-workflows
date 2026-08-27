@@ -21,6 +21,15 @@
       "enabled": true,
       "env": "TENCENT_DOCS_TOKEN",
       "testUrl": "https://docs.qq.com/openapi/mcp"
+    },
+    {
+      "name": "yunxiao",
+      "path": "_shared/extensions/yunxiao-mcp.ts",
+      "enabled": true,
+      "env": "YUNXIAO_TOKEN"
     }
-  ]
+  ],
+  "skills": {
+    "disabled": []
+  }
 }

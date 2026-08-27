@@ -4,3 +4,6 @@ state.json
 */repo/
 *.log
 repo/
+history/
+artifacts/
+schedule.json
