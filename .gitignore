@@ -8,3 +8,4 @@ history/
 artifacts/
 schedule.json
 .DS_Store
+worktrees/
