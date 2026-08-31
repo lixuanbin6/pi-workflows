@@ -2,13 +2,21 @@
   "analyst": {
     "displayName": "分析师",
     "tools": [
-      "read",
-      "grep",
+      "codegraph_callers",
+      "codegraph_context",
+      "codegraph_impact",
+      "codegraph_search",
+      "codegraph_status",
       "find",
+      "grep",
       "ls",
+      "prd_fetch",
+      "read",
       "tencent_docs_read",
+      "yunxiao_call",
       "yunxiao_list_tools",
-      "yunxiao_call"
+      "zread_list_tools",
+      "zread_call"
     ],
     "cwd": "$repo",
     "readOnly": true,
@@ -18,10 +26,15 @@
   "explorer": {
     "displayName": "探索者",
     "tools": [
-      "read",
-      "grep",
+      "codegraph_callers",
+      "codegraph_context",
+      "codegraph_impact",
+      "codegraph_search",
+      "codegraph_status",
       "find",
-      "ls"
+      "grep",
+      "ls",
+      "read"
     ],
     "cwd": "$worktree",
     "readOnly": true,
@@ -31,13 +44,19 @@
   "developer": {
     "displayName": "开发者",
     "tools": [
-      "read",
-      "grep",
-      "edit",
-      "write",
       "bash",
+      "codegraph_callers",
+      "codegraph_context",
+      "codegraph_impact",
+      "codegraph_search",
+      "edit",
       "find",
-      "ls"
+      "grep",
+      "ls",
+      "read",
+      "write",
+      "zai_vision_list",
+      "zai_vision_call"
     ],
     "bashDenylist": [
       "git push*",

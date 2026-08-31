@@ -27,6 +27,28 @@
       "path": "_shared/extensions/yunxiao-mcp.ts",
       "enabled": true,
       "env": "YUNXIAO_TOKEN"
+    },
+    {
+      "name": "prd-fetch",
+      "path": "_shared/extensions/prd-fetch.ts",
+      "enabled": true
+    },
+    {
+      "name": "codegraph",
+      "path": "_shared/extensions/codegraph-mcp.ts",
+      "enabled": true
+    },
+    {
+      "name": "zai-vision",
+      "path": "_shared/extensions/zai-vision-mcp.ts",
+      "enabled": true,
+      "env": "Z_AI_API_KEY"
+    },
+    {
+      "name": "zai-zread",
+      "path": "_shared/extensions/zai-remote-mcp.ts",
+      "enabled": true,
+      "env": "ZAI_MCP_TOKEN"
     }
   ],
   "skills": {

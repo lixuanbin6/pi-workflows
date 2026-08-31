@@ -3,8 +3,8 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { spawn, type ChildProcess } from "node:child_process";
 
-const SERVER_CMD = "npx";
-const SERVER_ARGS = ["-y", "alibabacloud-devops-mcp-server"];
+const SERVER_CMD = process.env.YUNXIAO_MCP_CMD ?? "npx";
+const SERVER_ARGS = SERVER_CMD === "npx" ? ["-y", "alibabacloud-devops-mcp-server"] : [];
 const INIT_TIMEOUT_MS = 90_000; // npx 冷启动可能很慢
 const CALL_TIMEOUT_MS = 120_000;
 // 白名单放行查询类动词；create/update/delete/pass/refuse/execute 等写操作全部拒绝
@@ -42,6 +42,8 @@ class StdioMcp {
 			}
 		});
 		child.on("exit", () => { this.child = null; this.inited = null; });
+		// spawn ENOENT（launchd PATH 无 npx）不监听会变 uncaught exception 杀死整个 kernel —— 必须兜住
+		child.on("error", (e) => { this.child = null; this.inited = null; console.error("[yunxiao-mcp] spawn 失败:", (e as Error).message); });
 		this.child = child;
 		return child;
 	}
