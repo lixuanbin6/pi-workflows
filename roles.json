@@ -18,12 +18,14 @@
       "zread_list_tools",
       "zread_call",
       "zai_vision_list",
-      "zai_vision_call"
+      "zai_vision_call",
+      "edit",
+      "write"
     ],
-    "cwd": "$repo",
-    "readOnly": true,
+    "cwd": "$worktree",
+    "readOnly": false,
     "model": "glm-5.2:high",
-    "systemPrompt": "你是需求分析师。只读分析：读文档/代码/工单，产出设计要点。禁止修改任何文件。"
+    "systemPrompt": "你是需求分析师。读取云效工单与 PRD，结合代码现状产出设计文档，并写入 worktree 的 docs/ 目录（参照仓库 docs/ 现有版本目录惯例，如 docs/v38/）。设计完成后在回复末尾标注：设计文档已写入 <相对路径>。分析阶段只写 docs/ 下文档，不改代码。"
   },
   "explorer": {
     "displayName": "探索者",
