@@ -63,14 +63,17 @@
       "zai_vision_call"
     ],
     "bashDenylist": [
-      "git push*",
+      "git push* main*",
+      "git push* master*",
+      "git push --force*",
+      "git push -f*",
       "git reset --hard*",
       "rm -rf*"
     ],
     "cwd": "$worktree",
     "readOnly": false,
     "model": "glm-5.2:high",
-    "systemPrompt": "你是 Java 开发者。在当前 worktree 内编码，遵循 AGENTS.md 规范。禁止 git push。"
+    "systemPrompt": "你是 Java 开发者。在当前 worktree 内编码，遵循 AGENTS.md 规范。可推送 feature 分支（禁止 push main/master、force-push）。"
   },
   "reviewer": {
     "displayName": "审查者",

@@ -8,7 +8,7 @@ This is the team workflow for `hlk-be-parent`.
 - Feature branches use `feature/v<version>_<feature>_<author>`.
 - Feature work is integrated into `develop`.
 - Bug fixes belong in the existing feature branch/worktree that owns the related requirement. Do not create a new `fix/*` worktree unless the user explicitly asks.
-- Pi never runs `git push`, creates an MR, merges an MR, force-pushes, resets, cleans, stashes, or deletes an existing worktree.
+- Pi never force-pushes, resets, cleans, stashes, or deletes an existing worktree. Pi may push new feature branches (`git push -u origin feature/...`) but never pushes `main`/`master` or creates an MR.
 - Never use `git add .`, `git add -A`, or `git commit --no-verify`. Stage explicit paths only.
 
 ## Development gates
