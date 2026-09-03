@@ -16,7 +16,9 @@
       "yunxiao_call",
       "yunxiao_list_tools",
       "zread_list_tools",
-      "zread_call"
+      "zread_call",
+      "zai_vision_list",
+      "zai_vision_call"
     ],
     "cwd": "$repo",
     "readOnly": true,

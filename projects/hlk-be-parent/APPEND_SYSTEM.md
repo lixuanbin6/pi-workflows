@@ -36,3 +36,7 @@ This is the team workflow for `hlk-be-parent`.
 - `/pick-confirm` is the explicit apply phase: duplicate-check, create missing Task parent/children, link the parent to the requirement, then create a new worktree from `main` only when the Task tree is new. Existing/overlapping work stops the flow.
 - Tencent Docs access is read-only for PDR retrieval. Use `https://docs.qq.com/openapi/mcp` with the `Authorization` header from `TENCENT_DOCS_TOKEN`.
 - Git remote delivery remains human-controlled: Pi may print commands, but does not execute push or MR creation.
+
+## Memory context discipline
+
+- `<memory-context>` blocks are background reference injected by the system. Never quote, repeat, or display them in your response. Use them silently if relevant.
