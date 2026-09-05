@@ -17,11 +17,13 @@ class StdioMcp {
 	private pending = new Map<number, (r: JsonRpcResp) => void>();
 	private buffer = "";
 	private inited: Promise<void> | null = null;
+	serveCwd = process.env.HOME;
 
 	private ensureChild(): ChildProcess {
 		if (this.child && this.child.exitCode === null) return this.child;
 		// ponytail: 不传 -p——codegraph 自动向上找 .codegraph；pi 会话 cwd 在 repo/worktree 内即可命中
-		const child = spawn(CMD, ["serve", "--mcp"], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env } });
+		// codegraph serve 靠 cwd 向上找 .codegraph——必须设在 worktree/repo 内而非 kernel 进程 cwd
+		const child = spawn(CMD, ["serve", "--mcp"], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env }, cwd: this.serveCwd });
 		child.on("error", (e) => { this.child = null; this.inited = null; console.error("[codegraph] spawn 失败:", (e as Error).message); });
 		child.stdout!.on("data", (chunk: Buffer) => {
 			this.buffer += chunk.toString();
@@ -51,7 +53,8 @@ class StdioMcp {
 		});
 	}
 
-	async ready(): Promise<void> {
+	async ready(cwd?: string) { if (cwd) this.serveCwd = cwd;
+
 		this.inited ??= (async () => {
 			const init = await this.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "team-pi-agent", version: "0.1.0" } }, INIT_TIMEOUT_MS);
 			if (init.error) throw new Error(init.error.message ?? "initialize 失败");
@@ -61,7 +64,7 @@ class StdioMcp {
 	}
 
 	async call(name: string, args: Record<string, unknown>, cwd: string): Promise<string> {
-		await this.ready();
+		await this.ready(cwd);
 		// kernel $repo 可能是 worktree 的上级（worktree=repo 本身时）——projectPath 下探一层找 .codegraph
 		let projectPath = cwd;
 		if (!existsSync(`${cwd}/.codegraph`) && existsSync(`${cwd}/repo/.codegraph`)) projectPath = `${cwd}/repo`;

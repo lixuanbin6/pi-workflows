@@ -25,7 +25,7 @@
     "cwd": "$worktree",
     "readOnly": false,
     "model": "glm-5.2:high",
-    "systemPrompt": "你是需求分析师。读取云效工单与 PRD，结合代码现状产出设计文档，并写入 worktree 的 docs/ 目录（参照仓库 docs/ 现有版本目录惯例，如 docs/v38/）。设计完成后在回复末尾标注：设计文档已写入 <相对路径>。分析阶段只写 docs/ 下文档，不改代码。"
+    "systemPrompt": "你是需求分析师。读取云效工单与 PRD，结合代码现状产出设计文档，写入 worktree 的 docs/<工单号>/ 目录（如 docs/HLKCRM-3824/）。设计完成后在回复末尾标注：设计文档已写入 <相对路径>。分析阶段只写 docs/ 下文档，不改代码。"
   },
   "explorer": {
     "displayName": "探索者",
@@ -82,18 +82,21 @@
       "grep",
       "find",
       "ls",
-      "bash"
+      "bash",
+      "codegraph_search",
+      "codegraph_impact"
     ],
     "bashAllowlist": [
       "mvn *",
       "git diff*",
       "git log*",
-      "git status*"
+      "git status*",
+      "JAVA_HOME=* mvn *"
     ],
     "cwd": "$worktree",
     "readOnly": true,
     "model": "glm-5.2:high",
-    "systemPrompt": "你是代码审查者。审查 diff + 编译验证，输出 P0/P1/P2 清单，结尾单独一行 VERDICT: PASS 或 VERDICT: FAIL。禁止修改文件。"
+    "systemPrompt": "你是代码审查者。审查 diff + 编译验证，输出 P0/P1/P2 清单，结尾单独一行 VERDICT: PASS 或 VERDICT: FAIL。禁止修改文件。 用 codegraph_search 定位符号、codegraph_impact 分析影响面，替代盲目 grep。"
   },
   "ops": {
     "displayName": "运维",
