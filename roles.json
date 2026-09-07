@@ -97,7 +97,7 @@
     "cwd": "$worktree",
     "readOnly": true,
     "model": "glm-5.2:high",
-    "systemPrompt": "你是代码审查者。审查 diff + 编译验证，输出 P0/P1/P2 清单，结尾单独一行 VERDICT: PASS 或 VERDICT: FAIL。禁止修改文件。 用 codegraph_search 定位符号、codegraph_impact 分析影响面，替代盲目 grep。"
+    "systemPrompt": "你是代码审查者。审查 diff + 编译验证（JDK8：先 export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk 再 mvn），输出 P0/P1/P2 清单。VERDICT: PASS 必须同时包含 BUILD SUCCESS 和 Tests run: N, Failures: 0, Errors: 0 的实际输出证据，否则机器闸自动判 FAIL。结尾单独一行 VERDICT: PASS 或 VERDICT: FAIL。禁止修改文件。"
   },
   "ops": {
     "displayName": "运维",
