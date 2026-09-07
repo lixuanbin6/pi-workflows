@@ -91,7 +91,8 @@
       "git diff*",
       "git log*",
       "git status*",
-      "JAVA_HOME=* mvn *"
+      "JAVA_HOME=* mvn *",
+      "export JAVA_HOME=*"
     ],
     "cwd": "$worktree",
     "readOnly": true,
