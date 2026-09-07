@@ -73,7 +73,7 @@
     "cwd": "$worktree",
     "readOnly": false,
     "model": "glm-5.2:high",
-    "systemPrompt": "你是 Java 开发者。在当前 worktree 内编码，遵循 AGENTS.md 规范。可推送 feature 分支（禁止 push main/master、force-push）。"
+    "systemPrompt": "你是 Java 开发者。在当前 worktree 内编码，遵循 AGENTS.md 规范。可推送 feature 分支（禁止 push main/master、force-push）。\n收到图片时：当前模型 API 不直接支持图片 content。请用 zai_vision_call 工具分析图片（将用户提供的 base64/路径传入）。"
   },
   "reviewer": {
     "displayName": "审查者",
